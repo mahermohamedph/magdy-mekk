@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 تقرير الفحص الشامل - نظام إدارة السياحة</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 40px;
+            background: #f8f9fa;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card h3 {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        
+        .stat-card .number {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card.total .number { color: #667eea; }
+        .stat-card.passed .number { color: #10b981; }
+        .stat-card.failed .number { color: #ef4444; }
+        .stat-card.rate .number { font-size: 2.5em; }
+        
+        .test-section {
+            padding: 40px;
+        }
+        
+        .test-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .test-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-right: 4px solid transparent;
+        }
+        
+        .test-item.passed {
+            border-right-color: #10b981;
+        }
+        
+        .test-item.failed {
+            border-right-color: #ef4444;
+        }
+        
+        .test-item.pending {
+            border-right-color: #f59e0b;
+        }
+        
+        .test-icon {
+            font-size: 1.5em;
+            margin-left: 15px;
+        }
+        
+        .test-name {
+            flex: 1;
+            font-weight: 500;
+        }
+        
+        .test-status {
+            font-size: 0.85em;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .test-status.passed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .test-status.failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .test-status.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .errors-section {
+            padding: 40px;
+            background: #fff1f2;
+        }
+        
+        .error-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-right: 3px solid #ef4444;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 30px;
+            background: #f8f9fa;
+            color: #666;
+        }
+        
+        .run-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 20px;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s;
+        }
+        
+        .run-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .run-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 نظام الفحص الشامل</h1>
+            <p>فحص جميع صفحات وواجهات النظام (23 صفحة)</p>
+            <button class="run-button" onclick="runTests()">▶️ بدء الفحص الشامل</button>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>جاري تشغيل الاختبارات... يرجى الانتظار</p>
+        </div>
+        
+        <div class="stats" id="stats" style="display: none;">
+            <div class="stat-card total">
+                <h3>إجمالي الاختبارات</h3>
+                <div class="number" id="totalTests">0</div>
+            </div>
+            <div class="stat-card passed">
+                <h3>نجح ✅</h3>
+                <div class="number" id="passedTests">0</div>
+            </div>
+            <div class="stat-card failed">
+                <h3>فشل ❌</h3>
+                <div class="number" id="failedTests">0</div>
+            </div>
+            <div class="stat-card rate">
+                <h3>نسبة النجاح</h3>
+                <div class="number" id="successRate">0%</div>
+            </div>
+        </div>
+        
+        <div class="test-section" id="results" style="display: none;">
+            <h2>📄 نتائج فحص الصفحات</h2>
+            <div class="test-grid" id="pageTests"></div>
+            
+            <h2 style="margin-top: 40px;">✈️ نظام الطيران</h2>
+            <div class="test-grid" id="flightTests"></div>
+            
+            <h2 style="margin-top: 40px;">🚌 نظام الباصات</h2>
+            <div class="test-grid" id="busTests"></div>
+            
+            <h2 style="margin-top: 40px;">💰 النظام المالي</h2>
+            <div class="test-grid" id="financialTests"></div>
+        </div>
+        
+        <div class="errors-section" id="errors" style="display: none;">
+            <h2 style="color: #991b1b; margin-bottom: 20px;">🔥 الأخطاء المكتشفة</h2>
+            <div id="errorList"></div>
+        </div>
+        
+        <div class="footer">
+            <p>نظام إدارة السياحة المتكامل © 2024</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">تم التطوير بواسطة فريق التطوير</p>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = 'http://localhost:7700/api';
+        let authToken = '';
+        const stats = { total: 0, passed: 0, failed: 0, errors: [] };
+        
+        async function runTests() {
+            document.getElementById('loading').classList.add('active');
+            document.querySelector('.run-button').disabled = true;
+            
+            // Reset stats
+            stats.total = 0;
+            stats.passed = 0;
+            stats.failed = 0;
+            stats.errors = [];
+            
+            // Authenticate
+            const authResult = await testAuth();
+            if (!authResult) {
+                alert('فشل تسجيل الدخول. تأكد من تشغيل الخادم.');
+                document.getElementById('loading').classList.remove('active');
+                document.querySelector('.run-button').disabled = false;
+                return;
+            }
+            
+            // Run all tests
+            await testAllPages();
+            await testFlightSystem();
+            await testBusSystem();
+            await testFinancialSystem();
+            
+            // Show results
+            document.getElementById('loading').classList.remove('active');
+            document.getElementById('stats').style.display = 'grid';
+            document.getElementById('results').style.display = 'block';
+            
+            if (stats.errors.length > 0) {
+                document.getElementById('errors').style.display = 'block';
+            }
+            
+            updateStats();
+            document.querySelector('.run-button').disabled = false;
+            document.querySelector('.run-button').textContent = '🔄 إعادة الفحص';
+        }
+        
+        async function testAuth() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'admin@tourism.com',
+                        password: 'admin123'
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.token) {
+                    authToken = data.token;
+                    return true;
+                }
+                return false;
+            } catch (error) {
+                stats.errors.push('خطأ في الاتصال بالخادم');
+                return false;
+            }
+        }
+        
+        async function testAPI(name, path, section) {
+            stats.total++;
+            
+            try {
+                const response = await fetch(`${API_BASE}${path}`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (response.ok) {
+                    stats.passed++;
+                    addTestResult(section, name, 'passed');
+                    return true;
+                } else {
+                    stats.failed++;
+                    stats.errors.push(`${name}: Status ${response.status}`);
+                    addTestResult(section, name, 'failed');
+                    return false;
+                }
+            } catch (error) {
+                stats.failed++;
+                stats.errors.push(`${name}: ${error.message}`);
+                addTestResult(section, name, 'failed');
+                return false;
+            }
+        }
+        
+        async function testAllPages() {
+            const pages = [
+                { name: 'لوحة التحكم', path: '/dashboard/stats' },
+                { name: 'الحجوزات', path: '/bookings' },
+                { name: 'العملاء', path: '/customers' },
+                { name: 'الباكدجات', path: '/packages' },
+                { name: 'الفنادق', path: '/hotels' },
+                { name: 'شركات الباصات', path: '/buses/companies' },
+                { name: 'رحلات الباصات', path: '/buses/trips' },
+                { name: 'حجوزات الطيران', path: '/flight-bookings' },
+                { name: 'شركات الطيران', path: '/flights/airlines' },
+                { name: 'التأشيرات', path: '/visas/applications' },
+                { name: 'العمرة والحج', path: '/pilgrimage/bookings' },
+                { name: 'المجموعات', path: '/groups' },
+                { name: 'المدفوعات', path: '/payments' },
+                { name: 'المصروفات', path: '/expenses' },
+                { name: 'الخزينة', path: '/treasury/summary' },
+                { name: 'طرق الدفع', path: '/payment-methods' },
+                { name: 'المحاسبة', path: '/accounting/accounts' },
+                { name: 'الشركاء', path: '/partners' },
+                { name: 'الموردين', path: '/suppliers' },
+                { name: 'الشركات', path: '/companies' },
+                { name: 'المستخدمين', path: '/users' },
+                { name: 'الصلاحيات', path: '/roles' },
+                { name: 'الإعدادات', path: '/settings' },
+            ];
+            
+            for (const page of pages) {
+                await testAPI(page.name, page.path, 'pageTests');
+            }
+        }
+        
+        async function testFlightSystem() {
+            await testAPI('قائمة شركات الطيران', '/flights/airlines', 'flightTests');
+            await testAPI('قائمة حجوزات الطيران', '/flight-bookings', 'flightTests');
+            await testAPI('إحصائيات الطيران', '/flight-bookings/stats', 'flightTests');
+        }
+        
+        async function testBusSystem() {
+            await testAPI('قائمة شركات الباصات', '/buses/companies', 'busTests');
+            await testAPI('قائمة رحلات الباصات', '/buses/trips', 'busTests');
+            await testAPI('إحصائيات الباصات', '/buses/stats', 'busTests');
+        }
+        
+        async function testFinancialSystem() {
+            await testAPI('طرق الدفع', '/payment-methods', 'financialTests');
+            await testAPI('ملخص الخزينة', '/treasury/summary', 'financialTests');
+            await testAPI('حسابات المحاسبة', '/accounting/accounts', 'financialTests');
+        }
+        
+        function addTestResult(section, name, status) {
+            const container = document.getElementById(section);
+            const item = document.createElement('div');
+            item.className = `test-item ${status}`;
+            item.innerHTML = `
+                <span class="test-icon">${status === 'passed' ? '✅' : '❌'}</span>
+                <span class="test-name">${name}</span>
+                <span class="test-status ${status}">${status === 'passed' ? 'نجح' : 'فشل'}</span>
+            `;
+            container.appendChild(item);
+        }
+        
+        function updateStats() {
+            document.getElementById('totalTests').textContent = stats.total;
+            document.getElementById('passedTests').textContent = stats.passed;
+            document.getElementById('failedTests').textContent = stats.failed;
+            
+            const rate = stats.total > 0 ? ((stats.passed / stats.total) * 100).toFixed(1) : 0;
+            document.getElementById('successRate').textContent = rate + '%';
+            
+            if (stats.errors.length > 0) {
+                const errorList = document.getElementById('errorList');
+                errorList.innerHTML = '';
+                stats.errors.forEach((error, index) => {
+                    const errorItem = document.createElement('div');
+                    errorItem.className = 'error-item';
+                    errorItem.textContent = `${index + 1}. ${error}`;
+                    errorList.appendChild(errorItem);
+                });
+            }
+        }
+    </script>
+</body>
+</html>

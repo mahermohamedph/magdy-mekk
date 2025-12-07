@@ -1,0 +1,968 @@
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import api from '@/lib/api';
+import { Building2, Calendar, DollarSign, Plus, Search, Trash2, ArrowRightLeft, User, Hotel, FileText, Printer, Ticket, Info, CheckCircle2, Edit, AlertTriangle } from 'lucide-react';
+import dayjs from 'dayjs';
+import toast from 'react-hot-toast';
+
+export default function CompanyBookings() {
+    const [activeTab, setActiveTab] = useState<'booking' | 'companies' | 'financials'>('booking');
+
+    return (
+        <div className="space-y-6 max-w-[1800px] mx-auto p-6">
+            <div className="flex justify-between items-center">
+                <div>
+                    <h1 className="text-2xl font-bold text-gray-900">نظام حجوزات الشركات (B2B)</h1>
+                    <p className="text-sm text-gray-500 mt-1">إدارة التعاملات مع الوكلاء والموردين وإصدار الفواتير والـ Vouchers</p>
+                </div>
+                <div className="flex bg-white rounded-lg p-1 shadow-sm border">
+                    <button
+                        onClick={() => setActiveTab('booking')}
+                        className={`px-6 py-2 rounded-md text-sm font-bold transition-all flex items-center gap-2 ${activeTab === 'booking' ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50'}`}
+                    >
+                        <Calendar className="w-4 h-4" />
+                        إنشاء حجز جديد
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('companies')}
+                        className={`px-6 py-2 rounded-md text-sm font-bold transition-all flex items-center gap-2 ${activeTab === 'companies' ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50'}`}
+                    >
+                        <Building2 className="w-4 h-4" />
+                        إدارة الشركات
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('financials')}
+                        className={`px-6 py-2 rounded-md text-sm font-bold transition-all flex items-center gap-2 ${activeTab === 'financials' ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50'}`}
+                    >
+                        <DollarSign className="w-4 h-4" />
+                        كشف الحساب (إدارة)
+                    </button>
+                </div>
+            </div>
+
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 min-h-[600px] p-6">
+                {activeTab === 'booking' && <BookingForm />}
+                {activeTab === 'companies' && <CompaniesManager />}
+                {activeTab === 'financials' && <SmartFinancials />}
+            </div>
+        </div>
+    );
+}
+
+// ==========================================
+// 1. BOOKING FORM (EMPLOYEE VIEW - NO COST)
+// ==========================================
+function BookingForm() {
+    const [bookingMode, setBookingMode] = useState<'we_sell' | 'we_buy'>('we_sell');
+
+    return (
+        <div className="space-y-6">
+            {/* Mode Switcher */}
+            <div className="flex justify-center">
+                <div className="bg-gray-100 p-1 rounded-xl flex gap-1 shadow-inner">
+                    <button
+                        onClick={() => setBookingMode('we_sell')}
+                        className={`px-8 py-3 rounded-lg font-bold text-sm flex items-center gap-3 transition-all ${bookingMode === 'we_sell' ? 'bg-white text-blue-700 shadow-md ring-1 ring-blue-100' : 'text-gray-500 hover:text-gray-700'}`}
+                    >
+                        <div className={`p-2 rounded-full ${bookingMode === 'we_sell' ? 'bg-blue-100' : 'bg-gray-200'}`}>
+                            <User className="w-5 h-5" />
+                        </div>
+                        <div className="text-right">
+                            <div className="text-base">بيع لشركة / وكيل</div>
+                            <div className="text-xs opacity-75 font-normal">العميل يتبع الشركة - الغرفة من عندنا</div>
+                        </div>
+                    </button>
+                    <button
+                        onClick={() => setBookingMode('we_buy')}
+                        className={`px-8 py-3 rounded-lg font-bold text-sm flex items-center gap-3 transition-all ${bookingMode === 'we_buy' ? 'bg-white text-purple-700 shadow-md ring-1 ring-purple-100' : 'text-gray-500 hover:text-gray-700'}`}
+                    >
+                        <div className={`p-2 rounded-full ${bookingMode === 'we_buy' ? 'bg-purple-100' : 'bg-gray-200'}`}>
+                            <Hotel className="w-5 h-5" />
+                        </div>
+                        <div className="text-right">
+                            <div className="text-base">شراء من مورد</div>
+                            <div className="text-xs opacity-75 font-normal">العميل يتبعنا - الغرفة من المورد</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            {/* Smart Context Banner */}
+            <div className={`rounded-xl p-4 border flex items-start gap-3 ${bookingMode === 'we_sell' ? 'bg-blue-50 border-blue-200 text-blue-800' : 'bg-purple-50 border-purple-200 text-purple-800'}`}>
+                <Info className="w-6 h-6 mt-1 flex-shrink-0" />
+                <div>
+                    <h3 className="font-bold text-lg mb-1">
+                        {bookingMode === 'we_sell' ? 'سيناريو البيع (Revenue)' : 'سيناريو الشراء (Cost)'}
+                    </h3>
+                    <p className="text-sm opacity-90 leading-relaxed">
+                        {bookingMode === 'we_sell'
+                            ? 'أنت تقوم بحجز غرفة لصالح شركة سياحة. أدخل "سعر البيع" المتفق عليه مع الشركة. (التكلفة والربح مخفية للإدارة).'
+                            : 'أنت تقوم بحجز غرفة من مورد خارجي. أدخل "التكلفة" التي سندفعها للمورد.'}
+                    </p>
+                </div>
+            </div>
+
+            {/* Form Content */}
+            <div className="max-w-5xl mx-auto">
+                <DetailedForm mode={bookingMode} />
+            </div>
+        </div>
+    );
+}
+
+function DetailedForm({ mode }: { mode: 'we_sell' | 'we_buy' }) {
+    const queryClient = useQueryClient();
+    const [formData, setFormData] = useState({
+        // Company
+        companyId: '',
+        companyName: '',
+        isManualCompany: false,
+
+        // Customer
+        customerName: '',
+        customerPhone: '',
+
+        // Trip
+        hotelName: '',
+        roomType: 'Double',
+        boardType: 'HB',
+        travelDate: dayjs().format('YYYY-MM-DD'),
+        nights: 1,
+
+        // Pax
+        adults: 2,
+        children: 0,
+        mainSeats: 0,
+        extraSeats: 0,
+
+        // Financials
+        totalAmount: 0, // Revenue (Selling Price)
+        costAmount: 0,  // Cost (Buying Price)
+        paidAmount: 0,
+        paymentMethod: 'cash',
+        notes: ''
+    });
+
+    const { data: companies } = useQuery({
+        queryKey: ['companies'],
+        queryFn: async () => (await api.get('/companies')).data.data
+    });
+
+    const createMutation = useMutation({
+        mutationFn: async (data: any) => api.post('/companies/bookings', { ...data, bookingType: mode }),
+        onSuccess: (res) => {
+            const invoiceNum = res.data.invoiceNumber;
+            toast.success(`تم حفظ الحجز بنجاح. رقم الفاتورة: ${invoiceNum}`);
+            queryClient.invalidateQueries({ queryKey: ['companies'] });
+            setFormData(prev => ({ ...prev, customerName: '', totalAmount: 0, costAmount: 0, paidAmount: 0 }));
+        },
+        onError: () => toast.error('فشل حفظ الحجز')
+    });
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        createMutation.mutate(formData);
+    };
+
+    // Smart Summary Logic
+    const companyName = formData.isManualCompany ? formData.companyName : companies?.find((c: any) => c.id == formData.companyId)?.name || 'الشركة المختارة';
+
+    return (
+        <form onSubmit={handleSubmit} className="space-y-8">
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {/* Right Column: Booking Details */}
+                <div className="space-y-6">
+                    <div className="bg-white p-6 rounded-xl border shadow-sm space-y-4">
+                        <h3 className="font-bold text-gray-800 border-b pb-2 flex items-center gap-2">
+                            <Building2 className="w-5 h-5 text-gray-500" />
+                            أطراف العملية
+                        </h3>
+
+                        <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-1">
+                                {mode === 'we_sell' ? 'الشركة / الوكيل (صاحب العميل)' : 'المورد / الفندق (صاحب الغرفة)'}
+                            </label>
+                            <div className="flex gap-2">
+                                {!formData.isManualCompany ? (
+                                    <select
+                                        className="flex-1 px-3 py-2 border rounded-lg bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+                                        value={formData.companyId}
+                                        onChange={(e) => setFormData({ ...formData, companyId: e.target.value })}
+                                        required={!formData.isManualCompany}
+                                    >
+                                        <option value="">اختر من القائمة...</option>
+                                        {companies?.map((c: any) => (
+                                            <option key={c.id} value={c.id}>{c.name} ({c.type})</option>
+                                        ))}
+                                    </select>
+                                ) : (
+                                    <input
+                                        type="text"
+                                        className="flex-1 px-3 py-2 border rounded-lg bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+                                        placeholder="اكتب اسم الشركة الجديد..."
+                                        value={formData.companyName}
+                                        onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
+                                        required
+                                    />
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={() => setFormData({ ...formData, isManualCompany: !formData.isManualCompany, companyId: '', companyName: '' })}
+                                    className="bg-gray-100 px-4 rounded-lg text-sm font-bold text-gray-600 hover:bg-gray-200 transition-colors"
+                                >
+                                    {formData.isManualCompany ? 'اختيار موجود' : 'جديد'}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-1">
+                                اسم العميل (الضيف / المسافر)
+                            </label>
+                            <input
+                                type="text"
+                                className="w-full px-3 py-2 border rounded-lg bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+                                value={formData.customerName}
+                                onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
+                                required
+                                placeholder="الاسم كما في الجواز/الهوية"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="bg-white p-6 rounded-xl border shadow-sm space-y-4">
+                        <h3 className="font-bold text-gray-800 border-b pb-2 flex items-center gap-2">
+                            <Hotel className="w-5 h-5 text-gray-500" />
+                            تفاصيل الإقامة
+                        </h3>
+
+                        <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-1">اسم الفندق</label>
+                            <input
+                                type="text"
+                                className="w-full px-3 py-2 border rounded-lg bg-white"
+                                value={formData.hotelName}
+                                onChange={(e) => setFormData({ ...formData, hotelName: e.target.value })}
+                                required
+                            />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-bold text-gray-700 mb-1">تاريخ الوصول</label>
+                                <input
+                                    type="date"
+                                    className="w-full px-3 py-2 border rounded-lg bg-white"
+                                    value={formData.travelDate}
+                                    onChange={(e) => setFormData({ ...formData, travelDate: e.target.value })}
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-bold text-gray-700 mb-1">عدد الليالي</label>
+                                <input
+                                    type="number"
+                                    className="w-full px-3 py-2 border rounded-lg bg-white"
+                                    value={formData.nights}
+                                    onChange={(e) => setFormData({ ...formData, nights: Number(e.target.value) })}
+                                    min="1"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-bold text-gray-700 mb-1">نوع الغرفة</label>
+                                <select
+                                    className="w-full px-3 py-2 border rounded-lg bg-white"
+                                    value={formData.roomType}
+                                    onChange={(e) => setFormData({ ...formData, roomType: e.target.value })}
+                                >
+                                    <option value="Single">Single</option>
+                                    <option value="Double">Double</option>
+                                    <option value="Triple">Triple</option>
+                                    <option value="Quad">Quad</option>
+                                    <option value="Suite">Suite</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-bold text-gray-700 mb-1">الوجبات</label>
+                                <select
+                                    className="w-full px-3 py-2 border rounded-lg bg-white"
+                                    value={formData.boardType}
+                                    onChange={(e) => setFormData({ ...formData, boardType: e.target.value })}
+                                >
+                                    <option value="RO">بدون وجبات</option>
+                                    <option value="BB">فطور فقط</option>
+                                    <option value="HB">فطور وعشاء</option>
+                                    <option value="FB">فطور وغداء وعشاء</option>
+                                    <option value="AI">شامل كلياً</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-bold text-gray-700 mb-1">بالغين</label>
+                                <input
+                                    type="number"
+                                    className="w-full px-3 py-2 border rounded-lg bg-white"
+                                    value={formData.adults}
+                                    onChange={(e) => setFormData({ ...formData, adults: Number(e.target.value) })}
+                                    min="1"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-bold text-gray-700 mb-1">أطفال</label>
+                                <input
+                                    type="number"
+                                    className="w-full px-3 py-2 border rounded-lg bg-white"
+                                    value={formData.children}
+                                    onChange={(e) => setFormData({ ...formData, children: Number(e.target.value) })}
+                                    min="0"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Left Column: Financials & Summary */}
+                <div className="space-y-6">
+                    <div className={`p-6 rounded-xl border shadow-sm ${mode === 'we_sell' ? 'bg-blue-50/50 border-blue-100' : 'bg-purple-50/50 border-purple-100'}`}>
+                        <h3 className="font-bold text-gray-800 border-b pb-2 mb-4 flex items-center gap-2">
+                            <DollarSign className="w-5 h-5 text-gray-500" />
+                            البيانات المالية (الحسبة)
+                        </h3>
+
+                        <div className="space-y-4">
+                            {/* 1. Total Price */}
+                            <div>
+                                <label className="block text-sm font-bold text-gray-700 mb-1">
+                                    {mode === 'we_sell' ? '1. إجمالي سعر البيع (المتفق عليه مع الشركة)' : '1. إجمالي التكلفة (المتفق عليها مع المورد)'}
+                                </label>
+                                <div className="relative">
+                                    <input
+                                        type="number"
+                                        className={`w-full px-4 py-3 border rounded-lg font-bold text-xl ${mode === 'we_sell' ? 'text-blue-700' : 'text-purple-700'}`}
+                                        value={mode === 'we_sell' ? formData.totalAmount : formData.costAmount}
+                                        onChange={(e) => {
+                                            const val = Number(e.target.value);
+                                            if (mode === 'we_sell') setFormData({ ...formData, totalAmount: val });
+                                            else setFormData({ ...formData, costAmount: val });
+                                        }}
+                                        required
+                                    />
+                                    <span className="absolute left-4 top-3.5 text-gray-400 font-bold text-sm">ج.م</span>
+                                </div>
+                                <p className="text-xs text-gray-500 mt-1">
+                                    {mode === 'we_sell' ? 'هذا المبلغ سيتم تسجيله كمديونية مبدئية على الشركة.' : 'هذا المبلغ سيتم تسجيله كمديونية علينا للمورد.'}
+                                </p>
+                            </div>
+
+                            {/* 2. Payment */}
+                            <div className="bg-white p-3 rounded-lg border border-gray-200">
+                                <label className="block text-sm font-bold text-gray-700 mb-2">
+                                    2. هل تم دفع أي مبلغ الآن؟
+                                </label>
+                                <div className="flex gap-2 mb-2">
+                                    <input
+                                        type="number"
+                                        className="flex-1 px-3 py-2 border rounded-lg"
+                                        placeholder="المبلغ المدفوع (0 إذا لم يدفع)"
+                                        value={formData.paidAmount}
+                                        onChange={(e) => setFormData({ ...formData, paidAmount: Number(e.target.value) })}
+                                    />
+                                    <select
+                                        className="px-3 py-2 border rounded-lg text-sm"
+                                        value={formData.paymentMethod}
+                                        onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value })}
+                                    >
+                                        <option value="cash">نقداً (خزينة)</option>
+                                        <option value="bank">تحويل بنكي</option>
+                                        <option value="wallet">محفظة إلكترونية</option>
+                                    </select>
+                                </div>
+                                {formData.paidAmount > 0 && (
+                                    <div className="text-xs text-green-600 font-bold flex items-center gap-1">
+                                        <CheckCircle2 className="w-3 h-3" />
+                                        {mode === 'we_sell'
+                                            ? `سيتم خصم ${formData.paidAmount} ج.م من مديونية الشركة (سداد).`
+                                            : `سيتم خصم ${formData.paidAmount} ج.م من مديونيتنا للمورد (سداد).`}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* 3. Cost/Profit (HIDDEN FOR EMPLOYEE IN WE_SELL MODE) */}
+                            {mode === 'we_buy' && (
+                                <div>
+                                    <label className="block text-sm font-bold text-gray-500 mb-1">
+                                        3. سعر البيع للعميل (اختياري - مرجع)
+                                    </label>
+                                    <input
+                                        type="number"
+                                        className="w-full px-3 py-2 border rounded-lg text-gray-600 bg-white/50"
+                                        value={formData.totalAmount}
+                                        onChange={(e) => setFormData({ ...formData, totalAmount: Number(e.target.value) })}
+                                    />
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Smart Analysis Box (The Brain) */}
+                    <div className="bg-gray-900 text-white p-6 rounded-xl shadow-xl border border-gray-700">
+                        <h3 className="font-bold text-lg mb-4 flex items-center gap-2 text-yellow-400 border-b border-gray-700 pb-2">
+                            <Info className="w-5 h-5" />
+                            ملخص الحسابات (الصافي)
+                        </h3>
+
+                        <div className="space-y-4 text-sm">
+                            {/* Line 1: The Deal */}
+                            <div className="flex justify-between items-center">
+                                <span className="text-gray-400">قيمة الحجز (على {companyName || 'الشركة'}):</span>
+                                <span className="font-bold text-lg">
+                                    {(mode === 'we_sell' ? formData.totalAmount : formData.costAmount).toLocaleString()} ج.م
+                                </span>
+                            </div>
+
+                            {/* Line 2: The Payment */}
+                            {formData.paidAmount > 0 && (
+                                <div className="flex justify-between items-center text-green-400">
+                                    <span className="flex items-center gap-1">
+                                        <CheckCircle2 className="w-3 h-3" />
+                                        مدفوع الآن ({formData.paymentMethod === 'cash' ? 'نقداً' : formData.paymentMethod}):
+                                    </span>
+                                    <span className="font-bold">
+                                        - {formData.paidAmount.toLocaleString()} ج.م
+                                    </span>
+                                </div>
+                            )}
+
+                            <div className="border-t border-gray-700 my-2"></div>
+
+                            {/* Line 3: The Result */}
+                            <div className="flex justify-between items-center bg-white/10 p-3 rounded-lg">
+                                <span>
+                                    {mode === 'we_sell' ? 'المتبقي (مديونية نهائية):' : 'المتبقي (علينا للمورد):'}
+                                </span>
+                                <span className={`font-bold text-xl ${((mode === 'we_sell' ? formData.totalAmount : formData.costAmount) - formData.paidAmount) > 0
+                                    ? 'text-red-400'
+                                    : 'text-green-400'
+                                    }`}>
+                                    {((mode === 'we_sell' ? formData.totalAmount : formData.costAmount) - formData.paidAmount).toLocaleString()} ج.م
+                                </span>
+                            </div>
+
+                            {/* Profit Hint HIDDEN for Employee */}
+                        </div>
+
+                        <button
+                            type="submit"
+                            disabled={createMutation.isPending}
+                            className={`w-full mt-6 py-4 rounded-xl font-bold text-white shadow-lg transition-all transform hover:scale-[1.02] active:scale-[0.98] ${mode === 'we_sell' ? 'bg-blue-600 hover:bg-blue-500' : 'bg-purple-600 hover:bg-purple-500'}`}
+                        >
+                            {createMutation.isPending ? 'جاري التنفيذ...' : 'اعتماد الحجز وترحيل الحسابات'}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    );
+}
+
+// ==========================================
+// 2. COMPANIES MANAGER (UNCHANGED)
+// ==========================================
+function CompaniesManager() {
+    const queryClient = useQueryClient();
+    const [showModal, setShowModal] = useState(false);
+    const [newCompany, setNewCompany] = useState({
+        name: '', type: 'agent', ownerName: '', salesRepName: '', phone: '', location: ''
+    });
+
+    const { data: companies, isLoading } = useQuery({
+        queryKey: ['companies'],
+        queryFn: async () => (await api.get('/companies')).data.data
+    });
+
+    const createMutation = useMutation({
+        mutationFn: async (data: any) => api.post('/companies', data),
+        onSuccess: () => {
+            toast.success('تم إضافة الشركة بنجاح');
+            queryClient.invalidateQueries({ queryKey: ['companies'] });
+            setShowModal(false);
+            setNewCompany({ name: '', type: 'agent', ownerName: '', salesRepName: '', phone: '', location: '' });
+        },
+        onError: () => toast.error('فشل إضافة الشركة')
+    });
+
+    return (
+        <div className="space-y-6">
+            <div className="flex justify-between items-center">
+                <h2 className="text-xl font-bold text-gray-800">دليل الشركات والموردين</h2>
+                <button
+                    onClick={() => setShowModal(true)}
+                    className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700"
+                >
+                    <Plus className="w-4 h-4" />
+                    إضافة شركة جديدة
+                </button>
+            </div>
+
+            {isLoading ? (
+                <div className="text-center py-8">جاري التحميل...</div>
+            ) : (
+                <div className="bg-white rounded-xl shadow-sm overflow-hidden border">
+                    <table className="min-w-full divide-y divide-gray-200">
+                        <thead className="bg-gray-50">
+                            <tr>
+                                <th className="px-6 py-3 text-right text-xs font-bold text-gray-500 uppercase">اسم الشركة</th>
+                                <th className="px-6 py-3 text-right text-xs font-bold text-gray-500 uppercase">النوع</th>
+                                <th className="px-6 py-3 text-right text-xs font-bold text-gray-500 uppercase">المالك / المدير</th>
+                                <th className="px-6 py-3 text-right text-xs font-bold text-gray-500 uppercase">الموقع</th>
+                                <th className="px-6 py-3 text-right text-xs font-bold text-gray-500 uppercase">الرصيد الحالي</th>
+                            </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                            {companies?.map((c: any) => (
+                                <tr key={c.id} className="hover:bg-gray-50">
+                                    <td className="px-6 py-4 whitespace-nowrap font-bold text-gray-900">{c.name}</td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {c.type === 'agent' ? 'وكيل (يشتري منا)' : c.type === 'supplier' ? 'مورد (نشتري منه)' : 'مشترك'}
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{c.ownerName || '-'}</td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{c.location || '-'}</td>
+                                    <td className={`px-6 py-4 whitespace-nowrap font-bold ${c.currentBalance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                        {c.currentBalance.toLocaleString()} ج.م
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+
+            {showModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+                    <div className="bg-white p-6 rounded-xl w-full max-w-md space-y-4">
+                        <h3 className="text-lg font-bold">إضافة شركة جديدة</h3>
+                        <input
+                            type="text"
+                            placeholder="اسم الشركة"
+                            className="w-full px-4 py-2 border rounded-lg"
+                            value={newCompany.name}
+                            onChange={(e) => setNewCompany({ ...newCompany, name: e.target.value })}
+                        />
+                        <select
+                            className="w-full px-4 py-2 border rounded-lg"
+                            value={newCompany.type}
+                            onChange={(e) => setNewCompany({ ...newCompany, type: e.target.value })}
+                        >
+                            <option value="agent">وكيل (يشتري منا)</option>
+                            <option value="supplier">مورد (نشتري منه)</option>
+                            <option value="both">مشترك</option>
+                        </select>
+                        <input
+                            type="text"
+                            placeholder="اسم المالك"
+                            className="w-full px-4 py-2 border rounded-lg"
+                            value={newCompany.ownerName}
+                            onChange={(e) => setNewCompany({ ...newCompany, ownerName: e.target.value })}
+                        />
+                        <input
+                            type="text"
+                            placeholder="الموقع / العنوان"
+                            className="w-full px-4 py-2 border rounded-lg"
+                            value={newCompany.location}
+                            onChange={(e) => setNewCompany({ ...newCompany, location: e.target.value })}
+                        />
+                        <div className="flex gap-2 justify-end mt-4">
+                            <button onClick={() => setShowModal(false)} className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">إلغاء</button>
+                            <button onClick={() => createMutation.mutate(newCompany)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">حفظ</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+// ==========================================
+// 3. SMART FINANCIALS (ADMIN VIEW - WITH COST)
+// ==========================================
+function SmartFinancials() {
+    const queryClient = useQueryClient();
+    const [selectedCompanyId, setSelectedCompanyId] = useState('');
+    const [dateRange, setDateRange] = useState({
+        startDate: dayjs().startOf('month').format('YYYY-MM-DD'),
+        endDate: dayjs().endOf('month').format('YYYY-MM-DD')
+    });
+
+    // Cost Update Modal State
+    const [editingCost, setEditingCost] = useState<{ id: number, currentCost: number } | null>(null);
+    const [newCost, setNewCost] = useState(0);
+
+    const { data: companies } = useQuery({
+        queryKey: ['companies'],
+        queryFn: async () => (await api.get('/companies')).data.data
+    });
+
+    const { data: statement, isLoading } = useQuery({
+        queryKey: ['company-statement', selectedCompanyId, dateRange],
+        queryFn: async () => (await api.get(`/companies/${selectedCompanyId}/statement`, { params: dateRange })).data.data,
+        enabled: !!selectedCompanyId
+    });
+
+    const updateCostMutation = useMutation({
+        mutationFn: async () => api.patch(`/companies/bookings/${editingCost?.id}/cost`, { costAmount: newCost }),
+        onSuccess: () => {
+            toast.success('تم تحديث التكلفة بنجاح');
+            queryClient.invalidateQueries({ queryKey: ['company-statement'] });
+            setEditingCost(null);
+        },
+        onError: (error: any) => {
+            console.error('Update cost failed:', error);
+            const msg = error.response?.data?.error || 'فشل تحديث التكلفة';
+            toast.error(msg);
+        }
+    });
+
+    const handlePrint = async (txId: number, type: 'financial' | 'voucher') => {
+        try {
+            const res = await api.get(`/companies/transactions/${txId}/print`);
+            const data = res.data.data;
+
+            // Create a print window
+            const printWindow = window.open('', '_blank');
+            if (printWindow) {
+                if (type === 'financial') {
+                    // FINANCIAL INVOICE / RECEIPT
+                    printWindow.document.write(`
+                        <html>
+                        <head>
+                            <title>طباعة مستند - ${data.docNo}</title>
+                            <style>
+                                body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; direction: rtl; padding: 40px; }
+                                .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 30px; }
+                                .title { font-size: 24px; font-weight: bold; margin-bottom: 10px; }
+                                .meta { display: flex; justify-content: space-between; margin-bottom: 30px; }
+                                .details { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+                                .details th, .details td { border: 1px solid #ddd; padding: 12px; text-align: right; }
+                                .details th { background-color: #f9f9f9; font-weight: bold; }
+                                .footer { margin-top: 50px; text-align: center; font-size: 12px; color: #666; border-top: 1px solid #ddd; padding-top: 20px; }
+                            </style>
+                        </head>
+                        <body>
+                            <div class="header">
+                                <div class="title">${data.type.includes('debit') || data.type.includes('credit') ? 'فاتورة ضريبية' : 'إيصال مالي'}</div>
+                                <div>رقم المستند: ${data.docNo}</div>
+                            </div>
+                            
+                            <div class="meta">
+                                <div>
+                                    <strong>الشركة/العميل:</strong> ${data.companyName}<br>
+                                    <strong>التاريخ:</strong> ${dayjs(data.date).format('DD/MM/YYYY HH:mm')}
+                                </div>
+                                <div>
+                                    <strong>الموظف المسؤول:</strong> ${data.userName || 'النظام'}
+                                </div>
+                            </div>
+
+                            <table class="details">
+                                <tr>
+                                    <th>البيان / الوصف</th>
+                                    <td>${data.desc}</td>
+                                </tr>
+                                ${data.customerName ? `
+                                <tr>
+                                    <th>اسم العميل (المسافر)</th>
+                                    <td>${data.customerName}</td>
+                                </tr>
+                                <tr>
+                                    <th>تفاصيل الخدمة</th>
+                                    <td>${data.hotelName} - ${data.roomType} (${data.boardType}) - ${data.nights} ليالي</td>
+                                </tr>
+                                ` : ''}
+                                <tr>
+                                    <th>المبلغ</th>
+                                    <td style="font-weight: bold; font-size: 18px;">${data.amount.toLocaleString()} ج.م</td>
+                                </tr>
+                            </table>
+
+                            <div class="footer">
+                                تم استخراج هذا المستند إلكترونياً من نظام ماجدي ميك
+                            </div>
+                            <script>window.print();</script>
+                        </body>
+                        </html>
+                    `);
+                } else {
+                    // GUEST VOUCHER (NO PRICES)
+                    printWindow.document.write(`
+                        <html>
+                        <head>
+                            <title>Voucher - ${data.customerName}</title>
+                            <style>
+                                body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; direction: rtl; padding: 40px; border: 5px solid #eee; margin: 20px; }
+                                .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 30px; }
+                                .brand { font-size: 28px; font-weight: bold; color: #1a365d; }
+                                .subtitle { font-size: 18px; color: #666; letter-spacing: 2px; margin-top: 5px; }
+                                .voucher-title { text-align: center; font-size: 24px; font-weight: bold; margin: 30px 0; text-transform: uppercase; border: 1px solid #000; display: inline-block; padding: 10px 40px; }
+                                .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
+                                .box { border: 1px solid #ddd; padding: 15px; border-radius: 8px; }
+                                .label { font-size: 12px; color: #666; text-transform: uppercase; margin-bottom: 5px; }
+                                .value { font-size: 16px; font-weight: bold; }
+                                .footer { margin-top: 50px; text-align: center; font-size: 12px; color: #666; border-top: 1px solid #ddd; padding-top: 20px; }
+                            </style>
+                        </head>
+                        <body>
+                            <div class="header">
+                                <div class="brand">MAGDY MEKK TRAVEL</div>
+                                <div class="subtitle">CONFIRMATION VOUCHER</div>
+                            </div>
+                            
+                            <div style="text-align: center;">
+                                <div class="voucher-title">إيصال حجز / VOUCHER</div>
+                            </div>
+
+                            <div class="grid">
+                                <div class="box">
+                                    <div class="label">اسم الضيف / Guest Name</div>
+                                    <div class="value">${data.customerName}</div>
+                                </div>
+                                <div class="box">
+                                    <div class="label">عدد الأفراد / Pax</div>
+                                    <div class="value">${data.pax}</div>
+                                </div>
+                            </div>
+
+                            <div class="box" style="margin-bottom: 20px;">
+                                <div class="label">الفندق / Hotel</div>
+                                <div class="value" style="font-size: 20px;">${data.hotelName}</div>
+                            </div>
+
+                            <div class="grid">
+                                <div class="box">
+                                    <div class="label">تاريخ الوصول / Check-in</div>
+                                    <div class="value">${dayjs(data.travelDate).format('DD/MM/YYYY')}</div>
+                                </div>
+                                <div class="box">
+                                    <div class="label">الليالي / Nights</div>
+                                    <div class="value">${data.nights}</div>
+                                </div>
+                                <div class="box">
+                                    <div class="label">نوع الغرفة / Room Type</div>
+                                    <div class="value">${data.roomType}</div>
+                                </div>
+                                <div class="box">
+                                    <div class="label">الوجبات / Board</div>
+                                    <div class="value">${data.boardType}</div>
+                                </div>
+                            </div>
+
+                            <div class="footer">
+                                نتمنى لكم إقامة سعيدة! <br>
+                                Wishing you a pleasant stay!
+                            </div>
+                            <script>window.print();</script>
+                        </body>
+                        </html>
+                    `);
+                }
+                printWindow.document.close();
+            }
+        } catch (error) {
+            toast.error('فشل تحميل بيانات الطباعة');
+        }
+    };
+
+    return (
+        <div className="space-y-6">
+            {/* Filters */}
+            <div className="bg-gray-50 p-4 rounded-xl border flex flex-wrap gap-4 items-end">
+                <div className="flex-1 min-w-[200px]">
+                    <label className="block text-sm font-bold text-gray-700 mb-1">اختر الشركة لعرض كشف الحساب</label>
+                    <select
+                        className="w-full px-4 py-2 border rounded-lg"
+                        value={selectedCompanyId}
+                        onChange={(e) => setSelectedCompanyId(e.target.value)}
+                    >
+                        <option value="">-- اختر الشركة --</option>
+                        {companies?.map((c: any) => (
+                            <option key={c.id} value={c.id}>{c.name}</option>
+                        ))}
+                    </select>
+                </div>
+                <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">من تاريخ</label>
+                    <input
+                        type="date"
+                        className="w-full px-4 py-2 border rounded-lg"
+                        value={dateRange.startDate}
+                        onChange={(e) => setDateRange({ ...dateRange, startDate: e.target.value })}
+                    />
+                </div>
+                <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">إلى تاريخ</label>
+                    <input
+                        type="date"
+                        className="w-full px-4 py-2 border rounded-lg"
+                        value={dateRange.endDate}
+                        onChange={(e) => setDateRange({ ...dateRange, endDate: e.target.value })}
+                    />
+                </div>
+            </div>
+
+            {/* Statement Table */}
+            {selectedCompanyId && statement ? (
+                <div className="bg-white rounded-xl shadow-sm overflow-hidden border">
+                    <div className="p-6 bg-blue-50 border-b flex justify-between items-center">
+                        <div>
+                            <h3 className="font-bold text-xl text-blue-900">كشف حساب: {statement.company.name}</h3>
+                            <p className="text-sm text-blue-700 mt-1">
+                                الفترة من {dayjs(dateRange.startDate).format('DD/MM/YYYY')} إلى {dayjs(dateRange.endDate).format('DD/MM/YYYY')}
+                            </p>
+                        </div>
+                        <div className="text-left bg-white px-4 py-2 rounded-lg border shadow-sm">
+                            <div className="text-sm text-gray-500">الرصيد الحالي</div>
+                            <div className={`font-bold text-2xl ${statement.company.currentBalance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                {statement.company.currentBalance.toLocaleString()} ج.م
+                            </div>
+                            <div className="text-xs text-gray-400">
+                                {statement.company.currentBalance >= 0 ? 'لنا (Credit)' : 'علينا (Debit)'}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                        <table className="min-w-full divide-y divide-gray-200">
+                            <thead className="bg-gray-100">
+                                <tr>
+                                    <th className="px-4 py-3 text-right text-xs font-bold text-gray-600 uppercase">م</th>
+                                    <th className="px-4 py-3 text-right text-xs font-bold text-gray-600 uppercase">رقم المستند</th>
+                                    <th className="px-4 py-3 text-right text-xs font-bold text-gray-600 uppercase">التاريخ</th>
+                                    <th className="px-4 py-3 text-right text-xs font-bold text-gray-600 uppercase">نوع الحركة</th>
+                                    <th className="px-4 py-3 text-right text-xs font-bold text-gray-600 uppercase">البيان / الوصف</th>
+                                    <th className="px-4 py-3 text-right text-xs font-bold text-red-600 uppercase">مدين (لنا)</th>
+                                    <th className="px-4 py-3 text-right text-xs font-bold text-green-600 uppercase">دائن (علينا)</th>
+                                    <th className="px-4 py-3 text-right text-xs font-bold text-purple-600 uppercase">التكلفة (إدارة)</th>
+                                    <th className="px-4 py-3 text-right text-xs font-bold text-blue-600 uppercase">الربح</th>
+                                    <th className="px-4 py-3 text-center text-xs font-bold text-gray-600 uppercase">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody className="bg-white divide-y divide-gray-200">
+                                {statement.transactions?.map((tx: any, idx: number) => (
+                                    <tr key={tx.id} className="hover:bg-gray-50 border-b last:border-0">
+                                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{idx + 1}</td>
+                                        <td className="px-4 py-3 whitespace-nowrap text-sm font-mono font-bold text-blue-600">
+                                            {tx.documentNumber || '-'}
+                                        </td>
+                                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
+                                            {dayjs(tx.transactionDate).format('DD/MM/YYYY')}
+                                        </td>
+                                        <td className="px-4 py-3 whitespace-nowrap text-sm">
+                                            <span className={`px-2 py-1 rounded-full text-xs font-bold ${tx.transactionType.includes('debit') ? 'bg-red-100 text-red-700' :
+                                                tx.transactionType.includes('credit') ? 'bg-green-100 text-green-700' :
+                                                    'bg-gray-100 text-gray-700'
+                                                }`}>
+                                                {tx.transactionType === 'booking_debit' && 'حجز (بيع)'}
+                                                {tx.transactionType === 'booking_credit' && 'حجز (شراء)'}
+                                                {tx.transactionType === 'payment_in' && 'قبض'}
+                                                {tx.transactionType === 'payment_out' && 'صرف'}
+                                            </span>
+                                        </td>
+                                        <td className="px-4 py-3 text-sm text-gray-900 font-medium max-w-xs truncate" title={tx.description}>
+                                            {tx.description}
+                                        </td>
+                                        <td className="px-4 py-3 whitespace-nowrap text-sm font-bold text-red-600 bg-red-50/30">
+                                            {tx.debit > 0 ? tx.debit.toLocaleString() : '-'}
+                                        </td>
+                                        <td className="px-4 py-3 whitespace-nowrap text-sm font-bold text-green-600 bg-green-50/30">
+                                            {tx.credit > 0 ? tx.credit.toLocaleString() : '-'}
+                                        </td>
+
+                                        {/* Cost & Profit Columns (Admin Only) */}
+                                        {(tx.totalAmount - tx.costAmount).toLocaleString()}
+                                    </span>
+                                ) : '-'}
+                            </td>
+
+                            <td className="px-4 py-3 text-center">
+                                <div className="flex justify-center gap-2">
+                                    <button
+                                        onClick={() => handlePrint(tx.id, 'financial')}
+                                        className="text-gray-500 hover:text-blue-600 transition-colors p-1"
+                                        title="طباعة فاتورة/إيصال مالي"
+                                    >
+                                        <Printer className="w-4 h-4" />
+                                    </button>
+                                    {(tx.transactionType === 'booking_debit' || tx.transactionType === 'booking_credit') && (
+                                        <button
+                                            onClick={() => handlePrint(tx.id, 'voucher')}
+                                            className="text-gray-500 hover:text-purple-600 transition-colors p-1"
+                                            title="طباعة Voucher للعميل (بدون أسعار)"
+                                        >
+                                            <Ticket className="w-4 h-4" />
+                                        </button>
+                                    )}
+                                    {tx.transactionType === 'booking_debit' && (
+                                        <button
+                                            onClick={() => { setEditingCost({ id: tx.id, currentCost: tx.costAmount }); setNewCost(tx.costAmount); }}
+                                            className="text-gray-500 hover:text-yellow-600 transition-colors p-1"
+                                            title="تعديل التكلفة"
+                                        >
+                                            <Edit className="w-4 h-4" />
+                                        </button>
+                                    )}
+                                </div>
+                            </td>
+                        </tr>
+                                ))}
+                    </tbody>
+                </table>
+                    </div>
+                </div >
+            ) : (
+        <div className="text-center py-20 text-gray-500 bg-gray-50 rounded-xl border-2 border-dashed">
+            <Search className="w-12 h-12 mx-auto text-gray-300 mb-4" />
+            <p className="text-lg">يرجى اختيار شركة من القائمة أعلاه لعرض كشف الحساب</p>
+        </div>
+    )
+}
+
+{/* Edit Cost Modal */ }
+{
+    editingCost && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+            <div className="bg-white p-6 rounded-xl w-full max-w-sm space-y-4">
+                <h3 className="text-lg font-bold">تحديث تكلفة الحجز</h3>
+                <p className="text-sm text-gray-500">أدخل التكلفة الفعلية لهذا الحجز لحساب الربح.</p>
+
+                <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">التكلفة (Cost)</label>
+                    <input
+                        type="number"
+                        className="w-full px-4 py-2 border rounded-lg font-bold text-lg"
+                        value={newCost}
+                        onChange={(e) => setNewCost(Number(e.target.value))}
+                        autoFocus
+                    />
+                </div>
+
+                <div className="flex gap-2 justify-end mt-4">
+                    <button onClick={() => setEditingCost(null)} className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">إلغاء</button>
+                    <button
+                        onClick={() => updateCostMutation.mutate()}
+                        className="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 font-bold"
+                    >
+                        حفظ التكلفة
+                    </button>
+                </div>
+            </div>
+        </div>
+    )
+}
+        </div >
+    );
+}

@@ -1,0 +1,23 @@
+{
+  "name": "tourism-management-system",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "نظام إدارة السياحة المتكامل",
+  "scripts": {
+    "start": "node start.js",
+    "start:prod": "node start.js --prod"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "puppeteer": "^24.31.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "dependencies": {
+    "esbuild": "0.25.10",
+    "y18n": "^5.0.8"
+  }
+}

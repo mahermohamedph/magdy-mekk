@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>تقرير اختبار النظام</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, sans-serif; padding: 20px; background: #f5f5f5; }
+    .container { max-width: 1000px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    h1 { color: #333; border-bottom: 3px solid #4f46e5; padding-bottom: 10px; }
+    .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 20px 0; }
+    .card { padding: 20px; border-radius: 10px; text-align: center; }
+    .success { background: #dcfce7; color: #166534; }
+    .warning { background: #fef3c7; color: #92400e; }
+    .error { background: #fee2e2; color: #991b1b; }
+    .card h2 { font-size: 48px; margin: 0; }
+    .card p { margin: 5px 0 0; }
+    .section { margin: 30px 0; }
+    .section h3 { color: #4f46e5; border-right: 4px solid #4f46e5; padding-right: 10px; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 8px 15px; margin: 5px 0; border-radius: 5px; }
+    .success-item { background: #f0fdf4; border-right: 3px solid #22c55e; }
+    .warning-item { background: #fffbeb; border-right: 3px solid #f59e0b; }
+    .error-item { background: #fef2f2; border-right: 3px solid #ef4444; }
+    .timestamp { color: #666; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔍 تقرير اختبار النظام</h1>
+    <p class="timestamp">تاريخ الاختبار: ١‏/١٢‏/٢٠٢٥، ١:٣٣:٢٤ ص</p>
+    
+    <div class="summary">
+      <div class="card success">
+        <h2>2</h2>
+        <p>✅ نجح</p>
+      </div>
+      <div class="card warning">
+        <h2>18</h2>
+        <p>⚠️ تحذيرات</p>
+      </div>
+      <div class="card error">
+        <h2>3</h2>
+        <p>❌ أخطاء</p>
+      </div>
+    </div>
+
+    
+    <div class="section">
+      <h3>❌ الأخطاء</h3>
+      <ul>
+        <li class="error-item">API: شركات الطيران - Route not found</li><li class="error-item">تحويلات المحاسب: No token provided</li><li class="error-item">الحجوزات: No token provided</li>
+      </ul>
+    </div>
+    
+
+    
+    <div class="section">
+      <h3>⚠️ التحذيرات</h3>
+      <ul>
+        <li class="warning-item">تسجيل الدخول: فشل - البيانات غير صحيحة</li><li class="warning-item">API: المستخدمين (يحتاج مصادقة)</li><li class="warning-item">API: الأدوار (يحتاج مصادقة)</li><li class="warning-item">API: العملاء (يحتاج مصادقة)</li><li class="warning-item">API: الحجوزات (يحتاج مصادقة)</li><li class="warning-item">API: الفنادق (يحتاج مصادقة)</li><li class="warning-item">API: طرق الدفع (يحتاج مصادقة)</li><li class="warning-item">API: أرصدة الحسابات (يحتاج مصادقة)</li><li class="warning-item">API: الشركات (يحتاج مصادقة)</li><li class="warning-item">API: حجوزات الطيران (يحتاج مصادقة)</li><li class="warning-item">API: حجوزات الحج والعمرة (يحتاج مصادقة)</li><li class="warning-item">API: طلبات التأشيرات (يحتاج مصادقة)</li><li class="warning-item">API: رحلات الحافلات (يحتاج مصادقة)</li><li class="warning-item">API: المصروفات (يحتاج مصادقة)</li><li class="warning-item">API: حركات الحسابات (يحتاج مصادقة)</li><li class="warning-item">API: تحويلات المحاسب (يحتاج مصادقة)</li><li class="warning-item">API: الإشعارات (يحتاج مصادقة)</li><li class="warning-item">API: إحصائيات لوحة التحكم (يحتاج مصادقة)</li>
+      </ul>
+    </div>
+    
+
+    <div class="section">
+      <h3>✅ النجاحات</h3>
+      <ul>
+        <li class="success-item">صفحة الصفحة الرئيسية (/)</li><li class="success-item">صفحة تسجيل الدخول (/login)</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>
+  

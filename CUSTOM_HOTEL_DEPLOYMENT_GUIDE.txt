@@ -1,0 +1,287 @@
+╔═══════════════════════════════════════════════════════════════════╗
+║         🏨 دليل نقل ميزة "الفندق اليدوي" للـ VPS                 ║
+║              Custom Hotel Field Deployment Guide                  ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+✅ تم اختبار كل التعديلات محلياً - جاهزة 100%
+
+
+╔═══════════════════════════════════════════════════════════════════╗
+║                    🎯 ملخص الميزة الجديدة                       ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+تم إضافة حقل "فندق يدوي" اختياري في فورم الحجز:
+
+✅ الميزات:
+   • حقل نصي لكتابة اسم الفندق يدوياً
+   • اختياري - يمكن استخدام القائمة المنسدلة أو الحقل اليدوي
+   • ذكي: إذا كتبت اسم يدوي → تعطيل القائمة تلقائياً
+   • ذكي: إذا اخترت من القائمة → مسح الحقل اليدوي تلقائياً
+   • يظهر في الإيصال والفاتورة بدلاً من اسم الفندق من القاعدة
+
+✅ آمن 100%:
+   • لا يؤثر على الحجوزات القديمة
+   • لا يؤثر على جدول hotels
+   • لا migrations معقدة
+   • حقل nullable اختياري
+
+
+╔═══════════════════════════════════════════════════════════════════╗
+║              📁 الملفات المطلوب نقلها للـ VPS                    ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+🔹 سكريبت إضافة الحقل للـ Database:
+   ───────────────────────────────────────────────────────────────
+   المصدر:
+   D:\magdy mekk\backend\add-custom-hotel-field.cjs
+   
+   الهدف:
+   C:\Users\Administrator\Desktop\magdy mekk\magdy mekk\backend\add-custom-hotel-field.cjs
+
+
+🔹 ملفات Backend (3 ملفات):
+   ───────────────────────────────────────────────────────────────
+   
+   1. Schema:
+      المصدر: D:\magdy mekk\backend\src\db\schema\bookings.ts
+      الهدف: C:\Users\Administrator\Desktop\magdy mekk\magdy mekk\backend\src\db\schema\bookings.ts
+   
+   2. Routes:
+      المصدر: D:\magdy mekk\backend\src\routes\bookings.ts
+      الهدف: C:\Users\Administrator\Desktop\magdy mekk\magdy mekk\backend\src\routes\bookings.ts
+
+
+🔹 ملفات Frontend (2 ملفات):
+   ───────────────────────────────────────────────────────────────
+   
+   1. Booking Form:
+      المصدر: D:\magdy mekk\frontend\src\components\BookingForm.tsx
+      الهدف: C:\Users\Administrator\Desktop\magdy mekk\magdy mekk\frontend\src\components\BookingForm.tsx
+   
+   2. Booking Receipt:
+      المصدر: D:\magdy mekk\frontend\src\components\BookingReceipt.tsx
+      الهدف: C:\Users\Administrator\Desktop\magdy mekk\magdy mekk\frontend\src\components\BookingReceipt.tsx
+
+
+╔═══════════════════════════════════════════════════════════════════╗
+║                 📝 خطوات النقل بالتفصيل                         ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+1️⃣ افتح Remote Desktop للـ VPS (93.127.142.203)
+   ───────────────────────────────────────────────────────────────
+
+
+2️⃣ على الـ VPS - أوقف السيرفر:
+   ───────────────────────────────────────────────────────────────
+   • اضغط Ctrl + C في terminal السيرفر
+   • استنى لحد ما يقف تماماً
+
+
+3️⃣ عمل Backup (مهم جداً!):
+   ───────────────────────────────────────────────────────────────
+   افتح PowerShell وانسخ:
+
+   # Backup database
+   Copy-Item "C:\Users\Administrator\Desktop\magdy mekk\magdy mekk\backend\data\app.db" "C:\Users\Administrator\Desktop\magdy mekk\magdy mekk\backend\data\app.db.backup-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+
+   # Backup ملفات src
+   Copy-Item "C:\Users\Administrator\Desktop\magdy mekk\magdy mekk\backend\src" "C:\Users\Administrator\Desktop\magdy mekk\magdy mekk\backend\src-backup-$(Get-Date -Format 'yyyyMMdd-HHmmss')" -Recurse
+
+
+4️⃣ انسخ الملفات الجديدة:
+   ───────────────────────────────────────────────────────────────
+   استخدم طريقة Copy/Paste عبر Remote Desktop:
+   
+   أ) السكريبت:
+      • انسخ محتوى add-custom-hotel-field.cjs
+      • الصقه في نفس المكان على الـ VPS
+   
+   ب) Backend Files:
+      • bookings.ts (schema)
+      • bookings.ts (routes)
+      افتح الملفات بـ Notepad++ أو VS Code
+      Ctrl+A → Ctrl+C (محلي)
+      Ctrl+A → Ctrl+V (VPS)
+      Save
+   
+   ج) Frontend Files:
+      • BookingForm.tsx
+      • BookingReceipt.tsx
+      نفس الطريقة
+
+
+5️⃣ على الـ VPS - شغّل سكريبت إضافة الحقل:
+   ───────────────────────────────────────────────────────────────
+   cd "C:\Users\Administrator\Desktop\magdy mekk\magdy mekk\backend"
+   node add-custom-hotel-field.cjs
+
+   ✅ هتشوف:
+      🔍 التحقق من وجود الحقل...
+      📝 إضافة حقل custom_hotel_name...
+      ✅ تم إضافة الحقل بنجاح!
+
+
+6️⃣ إعادة بناء Backend:
+   ───────────────────────────────────────────────────────────────
+   cd "C:\Users\Administrator\Desktop\magdy mekk\magdy mekk\backend"
+   pnpm run build
+
+   ⏳ استنى لحد ما الـ build يخلص (10-30 ثانية)
+
+
+7️⃣ شغّل السيرفر تاني:
+   ───────────────────────────────────────────────────────────────
+   cd "C:\Users\Administrator\Desktop\magdy mekk\magdy mekk"
+   pnpm run dev
+
+   ✅ استنى لحد ما السيرفر يشتغل كامل
+
+
+8️⃣ اختبار الميزة:
+   ───────────────────────────────────────────────────────────────
+   • افتح المتصفح: http://93.127.142.203:4001
+   • ادخل للنظام
+   • روح صفحة الحجوزات
+   • اضغط "حجز جديد"
+   
+   ✅ هتشوف:
+      • حقل "الفندق" (القائمة المنسدلة)
+      • حقل "فندق يدوي (اختياري)" (جديد!)
+      • لو كتبت في اليدوي → القائمة تتعطل
+      • لو اخترت من القائمة → اليدوي ينمسح
+
+
+9️⃣ اختبار الإيصال:
+   ───────────────────────────────────────────────────────────────
+   • اعمل حجز جديد
+   • اكتب فندق يدوي (مثلاً: "فندق النيل الفخم")
+   • احفظ الحجز
+   • اطبع الإيصال
+   
+   ✅ النتيجة المتوقعة:
+      الإيصال يعرض "فندق النيل الفخم" (الاسم اليدوي)
+
+
+╔═══════════════════════════════════════════════════════════════════╗
+║                 🛡️ ضمانات الأمان                                ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+✅ الحجوزات القديمة:
+   • لن تتأثر نهائياً
+   • الحقل الجديد nullable
+   • القديمة ستكون NULL (عادي جداً)
+
+✅ جدول hotels:
+   • لم يُمَس نهائياً
+   • لا تغيير في البنية
+   • الفنادق الموجودة آمنة
+
+✅ الـ Schema:
+   • تم إضافة حقل واحد فقط
+   • nullable - لا يؤثر على البيانات القديمة
+   • متوافق تماماً مع الكود القديم
+
+✅ الـ Routes:
+   • backward compatible
+   • لو الحقل مش موجود → يشتغل عادي
+   • لو الحقل موجود → يستخدمه
+
+
+╔═══════════════════════════════════════════════════════════════════╗
+║                 💡 كيفية الاستخدام (للعميل)                    ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+الطريقة الأولى - فندق من القائمة (كما كان):
+   ✓ اختر فندق من القائمة المنسدلة
+   ✓ الحقل اليدوي يبقى فاضي
+   ✓ كل شيء كما كان
+
+الطريقة الثانية - فندق يدوي (جديد):
+   ✓ اكتب اسم الفندق في حقل "فندق يدوي"
+   ✓ القائمة المنسدلة تتعطل تلقائياً
+   ✓ الاسم اليدوي يظهر في الإيصال
+
+
+╔═══════════════════════════════════════════════════════════════════╗
+║                 ⚠️ في حالة حدوث أي مشكلة                        ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+لو حصلت أي مشكلة - ارجع للنسخة القديمة:
+
+1️⃣ أوقف السيرفر (Ctrl+C)
+
+2️⃣ ارجع الـ Database Backup:
+   
+   $backupFile = Get-ChildItem "C:\Users\Administrator\Desktop\magdy mekk\magdy mekk\backend\data\app.db.backup-*" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+   Copy-Item $backupFile.FullName "C:\Users\Administrator\Desktop\magdy mekk\magdy mekk\backend\data\app.db" -Force
+
+3️⃣ ارجع ملفات src:
+   
+   $backupSrc = Get-ChildItem "C:\Users\Administrator\Desktop\magdy mekk\magdy mekk\backend\src-backup-*" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+   Remove-Item "C:\Users\Administrator\Desktop\magdy mekk\magdy mekk\backend\src" -Recurse -Force
+   Copy-Item $backupSrc.FullName "C:\Users\Administrator\Desktop\magdy mekk\magdy mekk\backend\src" -Recurse
+
+4️⃣ اعد الـ build:
+   
+   cd "C:\Users\Administrator\Desktop\magdy mekk\magdy mekk\backend"
+   pnpm run build
+
+5️⃣ شغّل السيرفر تاني:
+   
+   cd "C:\Users\Administrator\Desktop\magdy mekk\magdy mekk"
+   pnpm run dev
+
+
+╔═══════════════════════════════════════════════════════════════════╗
+║                 📊 التعديلات التقنية (ملخص)                     ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+Backend:
+   ✓ Schema: أضفنا customHotelName TEXT nullable
+   ✓ Routes: أضفنا الحقل في create و update
+   ✓ Migration: سكريبت بسيط يضيف العمود
+
+Frontend:
+   ✓ Form State: أضفنا customHotelName في state
+   ✓ UI: أضفنا input field + disable logic
+   ✓ Receipt: أولوية للاسم اليدوي في العرض
+
+Database:
+   ✓ ALTER TABLE bookings ADD COLUMN custom_hotel_name TEXT
+
+
+╔═══════════════════════════════════════════════════════════════════╗
+║                 ✅ قائمة التحقق النهائية                        ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+قبل النقل:
+   ☐ عمل backup للـ database
+   ☐ عمل backup لملفات src
+   ☐ إيقاف السيرفر
+
+أثناء النقل:
+   ☐ نسخ add-custom-hotel-field.cjs
+   ☐ نسخ bookings.ts (schema)
+   ☐ نسخ bookings.ts (routes)
+   ☐ نسخ BookingForm.tsx
+   ☐ نسخ BookingReceipt.tsx
+
+بعد النقل:
+   ☐ تشغيل add-custom-hotel-field.cjs
+   ☐ build backend
+   ☐ تشغيل السيرفر
+   ☐ اختبار إنشاء حجز بفندق يدوي
+   ☐ اختبار طباعة الإيصال
+   ☐ التأكد من ظهور الاسم اليدوي
+
+
+═══════════════════════════════════════════════════════════════════
+
+✅ الميزة جاهزة 100% - مختبرة ومتكاملة
+
+═══════════════════════════════════════════════════════════════════
+
+👨‍💻 المطور: ماهر
+📞 01011206670 • 01558806670
+
+═══════════════════════════════════════════════════════════════════

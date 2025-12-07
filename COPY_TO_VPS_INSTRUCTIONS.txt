@@ -1,0 +1,44 @@
+╔════════════════════════════════════════════════════════════╗
+║          تعليمات نسخ المشروع للـ VPS                      ║
+╚════════════════════════════════════════════════════════════╝
+
+✅ تم تعديل البورتات في المشروع من 4000/4001 إلى 7700/7701
+
+═══════════════════════════════════════════════════════════════
+
+📋 الملفات المعدلة:
+  ✓ backend/src/index.ts
+  ✓ backend/src/services/socket.ts
+  ✓ frontend/vite.config.ts
+  ✓ frontend/src/hooks/useSocket.ts
+  ✓ start-vps.bat
+
+═══════════════════════════════════════════════════════════════
+
+🚀 خطوات النسخ للـ VPS:
+
+1️⃣ انسخ المجلد كامل للـ VPS (Copy & Paste)
+
+2️⃣ على الـ VPS، افتح PowerShell كـ Administrator
+
+3️⃣ شغل الأمر ده لفتح البورتات:
+   cd "C:\path\to\project"
+   .\setup-firewall-7700.ps1
+
+   أو يدوي:
+   New-NetFirewallRule -DisplayName "Backend 7700" -Direction Inbound -LocalPort 7700 -Protocol TCP -Action Allow
+   New-NetFirewallRule -DisplayName "Frontend 7701" -Direction Inbound -LocalPort 7701 -Protocol TCP -Action Allow
+
+4️⃣ شغل المشروع:
+   .\start-vps.bat
+
+═══════════════════════════════════════════════════════════════
+
+🌐 الوصول للمشروع:
+
+   Backend:  http://93.127.142.203:7700
+   Frontend: http://93.127.142.203:7701
+
+═══════════════════════════════════════════════════════════════
+
+✅ كل حاجة جاهزة - انسخ المجلد وشغله على طول!

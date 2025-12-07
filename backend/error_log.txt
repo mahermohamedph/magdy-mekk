@@ -1,0 +1,54 @@
+
+--------------------------------------------------
+Date: 2025-11-26T20:23:40.868Z
+Error: FOREIGN KEY constraint failed
+Stack: SqliteError: FOREIGN KEY constraint failed
+    at PreparedQuery.values (D:\magdy mekk\node_modules\.pnpm\drizzle-orm@0.29.5_@types+b_9197b11959cf4ed719975afa070f3282\node_modules\src\better-sqlite3\session.ts:146:26)
+    at PreparedQuery.all (D:\magdy mekk\node_modules\.pnpm\drizzle-orm@0.29.5_@types+b_9197b11959cf4ed719975afa070f3282\node_modules\src\better-sqlite3\session.ts:114:21)
+    at QueryPromise.all (D:\magdy mekk\node_modules\.pnpm\drizzle-orm@0.29.5_@types+b_9197b11959cf4ed719975afa070f3282\node_modules\src\sqlite-core\query-builders\insert.ts:343:26)
+    at QueryPromise.execute (D:\magdy mekk\node_modules\.pnpm\drizzle-orm@0.29.5_@types+b_9197b11959cf4ed719975afa070f3282\node_modules\src\sqlite-core\query-builders\insert.ts:355:40)
+    at QueryPromise.then (D:\magdy mekk\node_modules\.pnpm\drizzle-orm@0.29.5_@types+b_9197b11959cf4ed719975afa070f3282\node_modules\src\query-promise.ts:31:15)
+Request Body: {
+  "name": "testseales",
+  "email": "testseales@testseales.com",
+  "password": "0100899540",
+  "roleId": 34,
+  "isActive": true
+}
+--------------------------------------------------
+
+--------------------------------------------------
+Date: 2025-11-26T20:24:20.211Z
+Error: FOREIGN KEY constraint failed
+Stack: SqliteError: FOREIGN KEY constraint failed
+    at PreparedQuery.values (D:\magdy mekk\node_modules\.pnpm\drizzle-orm@0.29.5_@types+b_9197b11959cf4ed719975afa070f3282\node_modules\src\better-sqlite3\session.ts:146:26)
+    at PreparedQuery.all (D:\magdy mekk\node_modules\.pnpm\drizzle-orm@0.29.5_@types+b_9197b11959cf4ed719975afa070f3282\node_modules\src\better-sqlite3\session.ts:114:21)
+    at QueryPromise.all (D:\magdy mekk\node_modules\.pnpm\drizzle-orm@0.29.5_@types+b_9197b11959cf4ed719975afa070f3282\node_modules\src\sqlite-core\query-builders\insert.ts:343:26)
+    at QueryPromise.execute (D:\magdy mekk\node_modules\.pnpm\drizzle-orm@0.29.5_@types+b_9197b11959cf4ed719975afa070f3282\node_modules\src\sqlite-core\query-builders\insert.ts:355:40)
+    at QueryPromise.then (D:\magdy mekk\node_modules\.pnpm\drizzle-orm@0.29.5_@types+b_9197b11959cf4ed719975afa070f3282\node_modules\src\query-promise.ts:31:15)
+Request Body: {
+  "name": "testseale",
+  "email": "testseales@testse5ales.com",
+  "password": "0100899540",
+  "roleId": 34,
+  "isActive": true
+}
+--------------------------------------------------
+
+--------------------------------------------------
+Date: 2025-11-26T20:35:46.012Z
+Error: FOREIGN KEY constraint failed
+Stack: SqliteError: FOREIGN KEY constraint failed
+    at PreparedQuery.values (D:\magdy mekk\node_modules\.pnpm\drizzle-orm@0.29.5_@types+b_9197b11959cf4ed719975afa070f3282\node_modules\src\better-sqlite3\session.ts:146:26)
+    at PreparedQuery.all (D:\magdy mekk\node_modules\.pnpm\drizzle-orm@0.29.5_@types+b_9197b11959cf4ed719975afa070f3282\node_modules\src\better-sqlite3\session.ts:114:21)
+    at QueryPromise.all (D:\magdy mekk\node_modules\.pnpm\drizzle-orm@0.29.5_@types+b_9197b11959cf4ed719975afa070f3282\node_modules\src\sqlite-core\query-builders\insert.ts:343:26)
+    at QueryPromise.execute (D:\magdy mekk\node_modules\.pnpm\drizzle-orm@0.29.5_@types+b_9197b11959cf4ed719975afa070f3282\node_modules\src\sqlite-core\query-builders\insert.ts:355:40)
+    at QueryPromise.then (D:\magdy mekk\node_modules\.pnpm\drizzle-orm@0.29.5_@types+b_9197b11959cf4ed719975afa070f3282\node_modules\src\query-promise.ts:31:15)
+Request Body: {
+  "name": "testseales",
+  "email": "testseales@testseales.com",
+  "password": "0100899540",
+  "roleId": 34,
+  "isActive": true
+}
+--------------------------------------------------

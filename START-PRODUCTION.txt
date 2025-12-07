@@ -1,0 +1,26 @@
+========================================
+   أوامر تشغيل المشروع في الإنتاج
+========================================
+
+1. بناء Backend:
+   cd backend
+   npm run build
+
+2. بناء Frontend:
+   cd frontend
+   npm run build
+
+3. تشغيل Backend (نافذة PowerShell الأولى):
+   cd backend
+   npm start
+
+4. تشغيل Frontend (نافذة PowerShell الثانية):
+   cd frontend
+   npm run preview -- --port 7701 --host
+
+========================================
+   الوصول للمشروع:
+   Backend:  http://localhost:7700
+   Frontend: http://localhost:7701
+========================================
+

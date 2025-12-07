@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>تقرير اختبار النظام الشامل</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .header { background: white; padding: 30px; border-radius: 20px; margin-bottom: 20px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+    .header h1 { font-size: 2.5em; color: #333; margin-bottom: 10px; }
+    .header p { color: #666; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 20px; }
+    .stat-card { background: white; padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+    .stat-card.success { border-top: 4px solid #22c55e; }
+    .stat-card.error { border-top: 4px solid #ef4444; }
+    .stat-card.warning { border-top: 4px solid #f59e0b; }
+    .stat-card.info { border-top: 4px solid #3b82f6; }
+    .stat-card h2 { font-size: 3em; margin-bottom: 5px; }
+    .stat-card.success h2 { color: #22c55e; }
+    .stat-card.error h2 { color: #ef4444; }
+    .stat-card.warning h2 { color: #f59e0b; }
+    .stat-card.info h2 { color: #3b82f6; }
+    .stat-card p { color: #666; font-weight: bold; }
+    .section { background: white; padding: 25px; border-radius: 15px; margin-bottom: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+    .section h3 { color: #333; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #eee; }
+    .details-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .detail-item { background: #f8fafc; padding: 15px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .detail-item .label { color: #666; }
+    .detail-item .value { font-weight: bold; color: #333; font-size: 1.2em; }
+    .list { list-style: none; }
+    .list li { padding: 10px 15px; margin: 5px 0; border-radius: 8px; }
+    .list li.success { background: #f0fdf4; border-right: 4px solid #22c55e; color: #166534; }
+    .list li.error { background: #fef2f2; border-right: 4px solid #ef4444; color: #991b1b; }
+    .list li.warning { background: #fffbeb; border-right: 4px solid #f59e0b; color: #92400e; }
+    .timestamp { text-align: center; color: rgba(255,255,255,0.8); margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🔍 تقرير اختبار النظام الشامل</h1>
+      <p>تاريخ الاختبار: ١‏/١٢‏/٢٠٢٥، ١:٣٨:٤٣ ص</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card success">
+        <h2>33</h2>
+        <p>✅ نجح</p>
+      </div>
+      <div class="stat-card error">
+        <h2>0</h2>
+        <p>❌ فشل</p>
+      </div>
+      <div class="stat-card warning">
+        <h2>3</h2>
+        <p>⚠️ تحذيرات</p>
+      </div>
+      <div class="stat-card info">
+        <h2>33</h2>
+        <p>📊 إجمالي</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>📈 إحصائيات النظام</h3>
+      <div class="details-grid">
+        <div class="detail-item"><span class="label">العملاء</span><span class="value">20</span></div>
+        <div class="detail-item"><span class="label">الفنادق</span><span class="value">16</span></div>
+        <div class="detail-item"><span class="label">الحجوزات</span><span class="value">11</span></div>
+        <div class="detail-item"><span class="label">حجوزات الطيران</span><span class="value">3</span></div>
+        <div class="detail-item"><span class="label">الحج والعمرة</span><span class="value">0</span></div>
+        <div class="detail-item"><span class="label">الحافلات</span><span class="value">3</span></div>
+        <div class="detail-item"><span class="label">التأشيرات</span><span class="value">0</span></div>
+        <div class="detail-item"><span class="label">الشركات</span><span class="value">3</span></div>
+        <div class="detail-item"><span class="label">المستخدمين</span><span class="value">6</span></div>
+        <div class="detail-item"><span class="label">إجمالي الأرصدة</span><span class="value">٩٦٬٧١٠ ج.م</span></div>
+        <div class="detail-item"><span class="label">التحويلات المعلقة</span><span class="value">0</span></div>
+        <div class="detail-item"><span class="label">مبالغ معلقة</span><span class="value">٠ ج.م</span></div>
+      </div>
+    </div>
+
+    
+
+    
+    <div class="section">
+      <h3>⚠️ التحذيرات (3)</h3>
+      <ul class="list">
+        <li class="warning">فشل إنشاء عميل: Failed to create customer</li><li class="warning">لا توجد برامج</li><li class="warning">لا توجد حجوزات شركات</li>
+      </ul>
+    </div>
+    
+
+    <div class="section">
+      <h3>✅ النجاحات (33)</h3>
+      <ul class="list">
+        <li class="success">تسجيل الدخول بنجاح</li><li class="success">جلب إحصائيات لوحة التحكم</li><li class="success">جلب الإشعارات: 50 إشعار</li><li class="success">جلب العملاء: 20 عميل</li><li class="success">جلب الفنادق: 16 فندق</li><li class="success">جلب الحجوزات: 11 حجز</li><li class="success">الحجوزات المعلقة: 6</li><li class="success">حجوزات الطيران: 3</li><li class="success">شركات الطيران: 6</li><li class="success">الحجوزات: 0</li><li class="success">الحافلات: 3</li><li class="success">الرحلات: 16</li><li class="success">أنواع التأشيرات: 1</li><li class="success">الطلبات: 0</li><li class="success">الشركات: 3</li><li class="success">طرق الدفع: 6</li><li class="success">الحركات: 19</li><li class="success">التحويلات المعلقة: 0</li><li class="success">التحويلات المؤكدة: 1</li><li class="success">إنشاء تحويل اختباري</li><li class="success">الكشف الشامل متاح</li><li class="success">قيود دفتر الأستاذ: 19</li><li class="success">تقرير التدفق النقدي متاح</li><li class="success">العملاء المحتملين: 10</li><li class="success">المهام: 0</li><li class="success">المستخدمين: 6</li><li class="success">الأدوار: 9</li><li class="success">إعدادات النظام متاحة</li><li class="success">تقرير الحجوزات متاح</li><li class="success">تقرير الإيرادات متاح</li><li class="success">تقرير العملاء متاح</li><li class="success">الصفحة الرئيسية (/)</li><li class="success">تسجيل الدخول (/login)</li>
+      </ul>
+    </div>
+
+    <p class="timestamp">تم إنشاء هذا التقرير تلقائياً بواسطة سكربت الاختبار الشامل</p>
+  </div>
+</body>
+</html>
+  

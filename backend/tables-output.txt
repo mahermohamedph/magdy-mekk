@@ -1,0 +1,19 @@
+Tables in database:
+ - accountant_transfers
+ - b2b_flight_bookings
+ - b2b_hajj_umrah_visa_bookings
+ - b2b_room_bookings
+ - b2b_transport_bookings
+ - bus_configurations
+ - bus_partner_transactions
+ - bus_partners
+ - bus_seat_reservations
+ - hotel_management_companies
+ - hotel_pricing
+ - license_checks
+ - license_system
+ - managed_hotels
+ - receipts
+ - sqlite_sequence
+
+Total: 16 tables

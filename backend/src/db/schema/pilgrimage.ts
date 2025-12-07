@@ -1,0 +1,180 @@
+import { sqliteTable, text, integer, real } from 'drizzle-orm/sqlite-core';
+
+// ============= PILGRIMAGE GROUPS (مجموعات الحج/العمرة) =============
+export const pilgrimageGroups = sqliteTable('pilgrimage_groups', {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    groupName: text('group_name').notNull(),
+    groupCode: text('group_code').notNull().unique(),
+    type: text('type').notNull(), // 'hajj' or 'umrah'
+    tripType: text('trip_type').notNull(), // 'economy', 'deluxe', 'vip', 'overland'
+    departureDate: text('departure_date'),
+    returnDate: text('return_date'),
+    durationDays: integer('duration_days'),
+    totalCapacity: integer('total_capacity').notNull(),
+    bookedCount: integer('booked_count').default(0),
+    remainingCapacity: integer('remaining_capacity'),
+    totalRooms: integer('total_rooms'),
+    packagePrice: real('package_price'),
+    supplierCost: real('supplier_cost'),
+    profitMargin: real('profit_margin'),
+    supplierId: integer('supplier_id'),
+    supplierName: text('supplier_name'),
+    status: text('status').default('active'),
+    notes: text('notes'),
+    createdBy: integer('created_by'),
+    createdAt: text('created_at'),
+    updatedAt: text('updated_at'),
+});
+
+// ============= ROOMS (الغرف) =============
+export const rooms = sqliteTable('rooms', {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    groupId: integer('group_id').notNull(),
+    roomNumber: text('room_number').notNull(),
+    roomType: text('room_type').notNull(),
+    bedsCount: integer('beds_count').notNull(),
+    occupiedBeds: integer('occupied_beds').default(0),
+    availableBeds: integer('available_beds'),
+    isFull: integer('is_full').default(0),
+    floorNumber: integer('floor_number'),
+    notes: text('notes'),
+    createdAt: text('created_at'),
+});
+
+// ============= PILGRIM BOOKINGS (حجوزات الحجاج) =============
+export const pilgrimBookings = sqliteTable('pilgrim_bookings', {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    bookingReference: text('booking_reference').notNull().unique(),
+    bookingDate: text('booking_date').notNull(),
+    type: text('type').notNull(),
+    groupId: integer('group_id').notNull(),
+    roomId: integer('room_id'),
+    pilgrimName: text('pilgrim_name').notNull(),
+    gender: text('gender').notNull(),
+    age: integer('age'),
+    dateOfBirth: text('date_of_birth'),
+    nationality: text('nationality'),
+    passportNumber: text('passport_number').notNull(),
+    passportExpiry: text('passport_expiry'),
+    nationalId: text('national_id'),
+    phone: text('phone').notNull(),
+    alternativePhone: text('alternative_phone'),
+    email: text('email'),
+    address: text('address'),
+    city: text('city'),
+    emergencyContactName: text('emergency_contact_name'),
+    emergencyContactPhone: text('emergency_contact_phone'),
+    bloodType: text('blood_type'),
+    medicalConditions: text('medical_conditions'),
+    packagePrice: real('package_price'),
+    paidAmount: real('paid_amount').default(0),
+    remainingAmount: real('remaining_amount'),
+    paymentStatus: text('payment_status').default('unpaid'),
+    paymentMethodId: integer('payment_method_id'),
+    status: text('status').default('confirmed'),
+    needsWheelchair: integer('needs_wheelchair').default(0),
+    specialRequests: text('special_requests'),
+    createdBy: integer('created_by'),
+    createdAt: text('created_at'),
+    updatedAt: text('updated_at'),
+});
+
+// ============= VISA TYPES (أنواع التأشيرات) =============
+export const visaTypes = sqliteTable('visa_types', {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    name: text('name').notNull(),
+    nameEn: text('name_en'),
+    country: text('country').notNull(),
+    durationDays: integer('duration_days'),
+    processingDays: integer('processing_days'),
+    sellingPrice: real('selling_price'),
+    supplierCost: real('supplier_cost'),
+    profit: real('profit'),
+    requiredDocuments: text('required_documents'),
+    notes: text('notes'),
+    isActive: integer('is_active').default(1),
+    createdAt: text('created_at'),
+});
+
+// ============= VISA APPLICATIONS (طلبات التأشيرات) =============
+export const visaApplications = sqliteTable('visa_applications', {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    applicationNumber: text('application_number').notNull().unique(),
+    applicationDate: text('application_date').notNull(),
+    visaTypeId: integer('visa_type_id').notNull(),
+    applicantName: text('applicant_name').notNull(),
+    gender: text('gender'),
+    dateOfBirth: text('date_of_birth'),
+    nationality: text('nationality'),
+    passportNumber: text('passport_number').notNull(),
+    passportExpiry: text('passport_expiry'),
+    phone: text('phone').notNull(),
+    email: text('email'),
+    address: text('address'),
+    travelPurpose: text('travel_purpose'),
+    intendedArrival: text('intended_arrival'),
+    intendedDeparture: text('intended_departure'),
+    sellingPrice: real('selling_price'),
+    supplierCost: real('supplier_cost'),
+    profit: real('profit'),
+    paidAmount: real('paid_amount').default(0),
+    remainingAmount: real('remaining_amount'),
+    paymentStatus: text('payment_status').default('unpaid'),
+    paymentMethodId: integer('payment_method_id'),
+    supplierId: integer('supplier_id'),
+    supplierName: text('supplier_name'),
+    status: text('status').default('pending'),
+    notes: text('notes'),
+    createdBy: integer('created_by'),
+    createdAt: text('created_at'),
+    updatedAt: text('updated_at'),
+});
+
+// ============= PILGRIMAGE SUPPLIERS (شركات الحج/العمرة/التأشيرات) =============
+export const pilgrimageSuppliers = sqliteTable('pilgrimage_suppliers', {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    name: text('name').notNull(),
+    nameEn: text('name_en'),
+    type: text('type').notNull(),
+    phone: text('phone'),
+    email: text('email'),
+    address: text('address'),
+    licenseNumber: text('license_number'),
+    totalDebit: real('total_debit').default(0),
+    totalCredit: real('total_credit').default(0),
+    currentBalance: real('current_balance').default(0),
+    isActive: integer('is_active').default(1),
+    notes: text('notes'),
+    createdAt: text('created_at'),
+    updatedAt: text('updated_at'),
+});
+
+// ============= SUPPLIER TRANSACTIONS (معاملات الشركات) =============
+export const supplierTransactions = sqliteTable('supplier_transactions', {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    supplierId: integer('supplier_id').notNull(),
+    transactionType: text('transaction_type').notNull(),
+    transactionDate: text('transaction_date').notNull(),
+    referenceType: text('reference_type'),
+    referenceId: integer('reference_id'),
+    debit: real('debit').default(0),
+    credit: real('credit').default(0),
+    description: text('description'),
+    notes: text('notes'),
+    createdBy: integer('created_by'),
+    createdAt: text('created_at'),
+});
+
+// ============= PILGRIM PAYMENTS (دفعات العملاء) =============
+export const pilgrimPayments = sqliteTable('pilgrim_payments', {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    bookingId: integer('booking_id').notNull(),
+    bookingType: text('booking_type').notNull(),
+    paymentDate: text('payment_date').notNull(),
+    amount: real('amount').notNull(),
+    paymentMethodId: integer('payment_method_id'),
+    referenceNumber: text('reference_number'),
+    notes: text('notes'),
+    createdBy: integer('created_by'),
+    createdAt: text('created_at'),
+});

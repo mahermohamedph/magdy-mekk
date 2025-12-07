@@ -1,0 +1,21 @@
+{
+  "timestamp": "2025-12-01T00:16:32.636Z",
+  "summary": {
+    "total": 22,
+    "passed": 15,
+    "failed": 7
+  },
+  "screenshots": [
+    "screenshots/01-login-page-1764548095585.png",
+    "screenshots/02-after-login-1764548101482.png",
+    "screenshots/03-dashboard-1764548105705.png",
+    "screenshots/04-customers-page-1764548109647.png",
+    "screenshots/07-bookings-page-1764548114542.png",
+    "screenshots/09-accounting-page-1764548119509.png",
+    "screenshots/14-flights-page-1764548124486.png",
+    "screenshots/15-buses-page-1764548129990.png",
+    "screenshots/16-visas-page-1764548135835.png",
+    "screenshots/17-treasury-page-1764548141386.png"
+  ],
+  "errors": []
+}
